@@ -298,8 +298,8 @@ task pheweb_import_munge{
     inputs = '~{write_lines(regenie_outputs)}'
     separator = " "
     input_columns = ['CHROM', 'GENPOS', 'ID', 'ALLELE0', 'ALLELE1', 'A1FREQ', 'INFO', 'N', 'TEST', 'BETA', 'SE', 'CHISQ', 'LOG10P', 'EXTRA']
-    out_columns = ['SNPID','CHR','rsid','POS','Allele1','Allele2','AF_Allele2','p.value_cond','BETA_cond','SE_cond']
-    map_columns = {"SNPID":"ID","CHR":"CHROM","rsid":"ID","POS":"GENPOS","Allele1":"ALLELE0","Allele2":"ALLELE1","AF_Allele2":"A1FREQ","p.value_cond":"LOG10P","BETA_cond":'BETA','SE_cond':'SE'}
+    out_columns = ['SNPID','CHR','rsid','POS','Allele1','Allele2','AF_Allele2','mlogp_cond','BETA_cond','SE_cond']
+    map_columns = {"SNPID":"ID","CHR":"CHROM","rsid":"ID","POS":"GENPOS","Allele1":"ALLELE0","Allele2":"ALLELE1","AF_Allele2":"A1FREQ","mlogp_cond":"LOG10P","BETA_cond":'BETA','SE_cond':'SE'}
     with open(inputs) as f:paths = [elem.strip() for elem in f.readlines()]
     n_paths = len(paths)
     for i,path in enumerate(paths):
@@ -315,8 +315,7 @@ task pheweb_import_munge{
                 for key in out_columns:
                     #i take the column mapping and then i get the data from the input header mapping in return
                     data_index = header_index[map_columns[key]]
-                    value = str(line[data_index])                    #get data from input 
-                    if key =="p.value_cond":value =  math.pow(10,-float(value)) #fix pval
+                    value = str(line[data_index]) # get data from input; LOG10P is passed through as mlogp_cond (no 10^-x conversion, which underflows to 0 past ~1e-308)
                     out_line.append(value)
 
                 o.write(separator.join(map(str,out_line)) +'\n')
