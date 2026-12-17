@@ -836,8 +836,7 @@ task filter_covariates {
   # samples have a non-missing pheno and a non-missing, non-zero covariate.
   # Computed in one chunked read: per chunk the (pheno x covariate) counts are one matrix product
   # (pheno non-missing)^T x (covariate != 0), added to a running table, so memory is one chunk + the table
-  # instead of a samples x phenos matrix. Checked identical to the conditional task with
-  # scripts/tests/filter_covariates_chunks.py. The docker needs python3 with pandas and numpy.
+  # instead of a samples x phenos matrix. The docker needs python3 with pandas and numpy.
 
   input {
     String docker
